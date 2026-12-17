@@ -1,0 +1,16 @@
+{
+  "name": "OCTOPUS Cyber Organism",
+  "short_name": "OCTOPUS",
+  "description": "Organismo autónomo de ciberseguridad",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05050a",
+  "theme_color": "#00f3ff",
+  "icons": [
+    {
+      "src": "/static/interfaz.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

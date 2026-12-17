@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+
+
+    <meta charset="UTF-8">
+    
+    <title>OCTOPUS - Cyber Organism</title>
+    <!-- Configuración para PWA (App en el escritorio) -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#00f3ff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+<style id="octo-history-fix">
+  .oct-hist-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .oct-hist-hint {
+    color: #93c5fd;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .oct-hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .oct-hist-item {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    background: #0f172a !important;
+    border: 1px solid #22d3ee !important;
+    border-radius: 10px !important;
+    color: #e5e7eb !important;
+    text-align: left !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    box-shadow: 0 0 8px rgba(34,211,238,.25);
+  }
+  .oct-hist-item:hover {
+    border-color: #a855f7 !important;
+    box-shadow: 0 0 12px rgba(168,85,247,.55);
+  }
+  .oct-hist-item .oct-hist-name {
+    display: block !important;
+    color: #67e8f9 !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    word-break: break-all !important;
+  }
+  .oct-hist-item .oct-hist-date {
+    display: block !important;
+    color: #9ca3af !important;
+    font-size: 11px !important;
+    margin-top: 3px !important;
+  }
+  .oct-hist-detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .oct-hist-detail-title {
+    color: #93c5fd;
+    font-size: 12px;
+    word-break: break-all;
+  }
+  .oct-btn-back {
+    background: #1e293b;
+    color: #e5e7eb;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .oct-btn-html {
+    background: #22d3ee;
+    color: #020617;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+  }
+  .oct-hist-body {
+    overflow: auto;
+    max-height: 55vh;
+    background: #020617;
+    border: 1px solid #1f2937;
+    border-radius: 8px;
+    padding: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    color: #e5e7eb;
+  }
+</style>
+
+
+
+
+
+
+
+<style id="octo-kill-glow">
+  html, body, .app-wrapper, #image-container, .image-container {
+    background: #000 !important;
+    background-color: #000 !important;
+    background-image: none !important;
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    filter: none !important;
+  }
+  body::before, body::after,
+  .app-wrapper::before, .app-wrapper::after,
+  #image-container::before, #image-container::after,
+  .image-container::before, .image-container::after,
+  #image-container *::before, #image-container *::after {
+    display: none !important; content: none !important;
+    background: transparent !important; box-shadow: none !important; border: none !important;
+  }
+  #image-container img, #pulpo-quieto, #pulpo-gif, .bg-image {
+    border: none !important; box-shadow: none !important;
+    outline: none !important; filter: none !important; background: transparent !important;
+  }
+
+  /* Bajar título y panel */
+  .octo-top-title {
+    margin-top: 40px !important; margin-bottom: 12px !important;
+    font-size: 28px !important; text-align: center !important;
+    color: #22d3ee !important; font-weight: 900 !important; letter-spacing: 2px !important;
+    text-shadow: 0 0 10px #22d3ee, 0 0 20px #a855f7 !important;
+  }
+  .control-panel {
+    margin: 12px 0 4px 0 !important; padding: 3px 6px !important;
+    border: 1px solid #a855f7 !important; border-radius: 10px !important;
+    box-shadow: 0 0 12px rgba(168,85,247,0.5) !important;
+  }
+  .control-panel .inputs { gap: 4px !important; margin-bottom: 3px !important; }
+  .control-panel input[type="text"] { height: 26px !important; font-size: 11.5px !important; padding: 2px 6px !important; }
+  .control-panel button { height: 27px !important; font-size: 11.5px !important; padding: 2px 6px !important; margin-top: 2px !important; background: transparent !important; }
+  #btn-history { margin-top: 2px !important; }
+  .octo-evolve-below { margin: 0 0 4px 0 !important; padding: 0 !important; }
+  .octo-evolve-below button, #btn-evolve {
+    width: 100% !important; height: 27px !important; padding: 2px 6px !important;
+    font-size: 11.5px !important; margin: 0 !important; background: transparent !important;
+    border: 1px solid #a855f7 !important; color: #a855f7 !important; border-radius: 8px !important;
+    box-shadow: 0 0 10px rgba(168,85,247,0.45) !important;
+  }
+
+  /* Recuadro del pulpo */
+  #image-container {
+    position: relative !important; flex: 1 1 auto !important;
+    min-height: 180px !important; width: 100% !important;
+    margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    border-radius: 0 !important;
+  }
+  #image-container .bg-image, #pulpo-quieto, #pulpo-gif {
+    position: absolute !important; top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center !important;
+    transform: translateY(-3%) !important;
+  }
+  #pulpo-gif.hidden, #pulpo-quieto.hidden { display: none !important; }
+
+  /* Cajas */
+  #image-container .tentacle-box {
+    position: absolute !important; max-width: 25% !important; min-width: 74px !important;
+    min-height: 34px !important; max-height: 44px !important;
+    padding: 3px 5px !important; border-radius: 8px !important;
+    background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(2px) !important;
+    overflow: hidden !important; z-index: 30 !important;
+  }
+  #image-container .tentacle-box .title { font-size: 8px !important; line-height: 1.1 !important; margin-bottom: 1px !important; display: block !important; }
+  #image-container .tentacle-box .status { font-size: 8px !important; line-height: 1.1 !important; max-height: 20px !important; -webkit-line-clamp: 2 !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
+  #image-container #box-Reconocimiento,
+  #image-container #box-Exploracion,
+  #image-container #box-APIs,
+  #image-container #box-Autenticacion { left: 1% !important; right: auto !important; }
+  #image-container #box-Configuracion,
+  #image-container #box-Vulnerabilidades,
+  #image-container #box-Validacion { right: 1% !important; left: auto !important; }
+
+  /* Cerebro */
+  #cerebro-above-wrap { display: flex; justify-content: center; margin: 2px 0 4px 0; flex: 0 0 auto; }
+  #cerebro-above-wrap #box-Inteligencia {
+    position: relative !important; top:auto !important; left:auto !important; right:auto !important;
+    transform: none !important; width: 100% !important; max-width: 420px !important;
+    height: 34px !important; max-height: 34px !important;
+    display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
+    gap: 6px !important; padding: 2px 8px !important; margin: 0 !important;
+    background: rgba(10,5,30,0.92) !important; border: 1px solid #a855f7 !important; border-radius: 10px !important;
+    box-shadow: 0 0 14px rgba(168,85,247,0.7), 0 0 24px rgba(34,211,238,0.25) !important;
+    overflow: hidden !important; z-index: 60 !important; text-align: center !important;
+  }
+  #cerebro-above-wrap #box-Inteligencia .title { font-size: 10px !important; margin: 0 !important; white-space: nowrap !important; color: #d8b4fe !important; }
+  #cerebro-above-wrap #box-Inteligencia .status { font-size: 10px !important; margin: 0 !important; color: #22d3ee !important; max-width: 72%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
+
+  body:not(.scan-started) #image-container .tentacle-box,
+  body:not(.scan-started) #cerebro-above-wrap { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+
+  #octo-o-badge { display: none !important; }
+
+  html, body, .app-wrapper, #image-container { overflow: hidden !important; overscroll-behavior: none !important; touch-action: manipulation !important; }
+  body { display: flex; flex-direction: column; height: 100vh !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; }
+  .app-wrapper { flex: 1 1 auto; min-height: 0; width: 100% !important; height: 100% !important; overflow: hidden !important; display: flex; flex-direction: column; padding: 0 6px 6px 6px; box-sizing: border-box; }
+</style>
+
+
+<style id="octo-move-up">
+  /* Subir título un poco y pegar el panel justo debajo */
+  .octo-top-title {
+    margin-top: 22px !important;
+    margin-bottom: 4px !important;
+  }
+  .control-panel {
+    margin-top: 0 !important;
+    margin-bottom: 2px !important;
+  }
+  .octo-evolve-below {
+    margin-bottom: 0 !important;
+  }
+
+  /* Subir el pulpo */
+  #image-container .bg-image,
+  #pulpo-quieto,
+  #pulpo-gif {
+    transform: translateY(-9%) !important;
+  }
+</style>
+
+
+<style id="octo-fix-cajas-boton">
+  /* Quitar desplazamientos que cortan las cajas */
+  #image-container .tentacle-box {
+    transform: none !important;
+    position: absolute !important;
+    max-width: 27% !important;
+    min-width: 86px !important;
+    min-height: 36px !important;
+    max-height: 46px !important;
+    padding: 3px 5px !important;
+    border-radius: 8px !important;
+    background: rgba(0,0,0,0.55) !important;
+    backdrop-filter: blur(2px) !important;
+    overflow: hidden !important;
+    z-index: 30 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Pegar cajas a los bordes sin cortarlas */
+  #image-container #box-Reconocimiento,
+  #image-container #box-Exploracion,
+  #image-container #box-APIs,
+  #image-container #box-Autenticacion {
+    left: 2% !important;
+    right: auto !important;
+  }
+  #image-container #box-Configuracion,
+  #image-container #box-Vulnerabilidades,
+  #image-container #box-Validacion {
+    right: 2% !important;
+    left: auto !important;
+  }
+
+  /* Botón PROCESANDO legible */
+  #btn-scan {
+    color: #001a0d !important;
+    font-weight: 900 !important;
+  }
+  #btn-scan:disabled {
+    color: #001a0d !important;
+    opacity: 1 !important;
+    background: #22e06b !important;
+  }
+
+  /* Pulpo un pelín más pequeño para que las cajas tapen menos */
+  #image-container .bg-image,
+  #pulpo-quieto,
+  #pulpo-gif {
+    transform: translateY(-6%) scale(0.93) !important;
+    transform-origin: center center !important;
+  }
+</style>
+
+
+<style id="octo-v5-final">
+  /* 1) Botón INICIAR INVESTIGACIÓN / PROCESANDO legible */
+  #btn-scan {
+    color: #39ff14 !important;
+    background: rgba(0, 255, 100, 0.10) !important;
+    border: 1.5px solid #39ff14 !important;
+    text-shadow: 0 0 6px rgba(57,255,20,0.8) !important;
+    font-weight: 800 !important;
+  }
+  #btn-scan:disabled {
+    color: #041a08 !important;
+    background: #39ff14 !important;
+    border-color: #39ff14 !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+  }
+
+  /* 2) Cerebro justo encima de la cabeza (menos hueco y alineado) */
+  #cerebro-above-wrap {
+    display: flex !important;
+    justify-content: center !important;
+    margin: 0 auto -10px auto !important;
+    width: 96% !important;
+    max-width: 420px !important;
+    position: relative !important;
+    z-index: 50 !important;
+  }
+  #cerebro-above-wrap #box-Inteligencia {
+    width: 100% !important;
+    max-width: 420px !important;
+    height: 32px !important;
+    max-height: 32px !important;
+    margin: 0 !important;
+  }
+
+  /* 3) Pulpo más grande y con la cabeza cerca del cerebro */
+  #image-container {
+    overflow: hidden !important;
+  }
+  #image-container .bg-image,
+  #pulpo-quieto,
+  #pulpo-gif {
+    transform: translateY(-5%) scale(1.12) !important;
+    transform-origin: center center !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+  }
+
+  /* Ajustar un pelín las cajas para que no molesten con el pulpo más grande */
+  #image-container .tentacle-box {
+    max-width: 24% !important;
+    min-width: 74px !important;
+    min-height: 32px !important;
+    max-height: 42px !important;
+  }
+</style>
+
+
+<style id="octo-cerebro-lower">
+  #cerebro-above-wrap {
+    margin-bottom: -26px !important;
+    position: relative !important;
+    z-index: 70 !important;
+  }
+</style>
+
+</head>
+<body>
+    <div class="app-wrapper">
+        
+        <!-- PANEL DE CONTROL -->
+        
+        <div class="octo-top-title">OCTOPUS</div>
+<div class="control-panel">
+            
+            <div class="inputs">
+                <input type="text" id="objetivo" placeholder="Objetivo (ej: Hackea este sitio)">
+                <input type="text" id="target" placeholder="Target (ej: 127.0.0.1:8088)">
+            </div>
+            <button onclick="iniciarMision()" id="btn-scan">INICIAR INVESTIGACIÓN</button>
+            <button onclick="verHistorial()" id="btn-history" style="border-color: var(--neon-blue); color: var(--neon-blue); margin-top: 10px;">VER HISTORIAL</button>
+            
+        </div>
+        <div class="octo-evolve-below"><button onclick="evolucionar()" id="btn-evolve" style="border-color: var(--neon-purple); color: var(--neon-purple); margin-top: 10px;">ENSEÑAR NUEVA HABILIDAD</button></div>
+
+
+        <!-- IMAGEN Y TENTÁCULOS -->
+        <div id="cerebro-above-wrap"><div class="tentacle-box" id="box-Inteligencia" style="top: 5%; left: 50%; transform: translateX(-50%);">
+                <span class="title">🧠 Cerebro</span>
+                <span class="status" id="status-Inteligencia">En espera</span>
+            </div></div>
+        <div class="image-container" id="image-container">
+        <div id="octo-o-badge">O</div>
+            <!-- Pulpo Quieto -->
+            <img src="{{ url_for('static', filename='interfaz_final.jpg') }}" alt="" class="bg-image" id="pulpo-quieto">
+            
+            <!-- Pulpo Animado (Oculto por defecto) -->
+            <img src="{{ url_for('static', filename='octopus_new.gif') }}" alt="" class="bg-image hidden" id="pulpo-gif">
+
+            <!-- Cajas de los Tentáculos -->
+            <div class="tentacle-box" id="box-Reconocimiento" style="top: 30%; left: 15%;">
+                <span class="title">Reconocimiento</span>
+                <span class="status" id="status-Reconocimiento">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-Exploracion" style="top: 45%; left: 8%;">
+                <span class="title">Exploración</span>
+                <span class="status" id="status-Exploracion">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-APIs" style="top: 60%; left: 8%;">
+                <span class="title">APIs</span>
+                <span class="status" id="status-APIs">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-Autenticacion" style="top: 75%; left: 15%;">
+                <span class="title">Autenticación</span>
+                <span class="status" id="status-Autenticacion">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-Configuracion" style="top: 30%; left: 85%;">
+                <span class="title">Configuración</span>
+                <span class="status" id="status-Configuracion">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-Vulnerabilidades" style="top: 45%; left: 92%;">
+                <span class="title">Vulnerabilidades</span>
+                <span class="status" id="status-Vulnerabilidades">En espera</span>
+            </div>
+            <div class="tentacle-box" id="box-Validacion" style="top: 60%; left: 92%;">
+                <span class="title">Validación</span>
+                <span class="status" id="status-Validacion">En espera</span>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- MODAL DEL INFORME -->
+    <div id="modal-reporte" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-btn" onclick="cerrarModal()">×</button>
+            <h2>INFORME DE INTELIGENCIA</h2>
+            <div id="reporte-contenido"></div>
+        </div>
+    </div>
+
+    <script>
+        const tentaculos = ["Reconocimiento", "Exploracion", "APIs", "Autenticacion", "Configuracion", "Vulnerabilidades", "Validacion", "Inteligencia"];
+
+        function escapeHTML(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function resetearBrazos() {
+            tentaculos.forEach(t => {
+                const box = document.getElementById(`box-${t}`);
+                const status = document.getElementById(`status-${t}`);
+                box.classList.remove('active', 'success', 'error');
+                status.innerHTML = 'En espera';
+            });
+        }
+
+        function animarBrazos() {
+            // Ahora todos se encienden a la vez porque el motor es paralelo
+            tentaculos.forEach(t => {
+                const box = document.getElementById(`box-${t}`);
+                const status = document.getElementById(`status-${t}`);
+                if (box) box.classList.add('active');
+                if (status) status.textContent = "En espera";
+            });
+            return null; // Ya no necesitamos intervalo de tiempo
+        }
+
+        async function iniciarMision() {
+            const objetivo = document.getElementById('objetivo').value;
+            const target = document.getElementById('target').value;
+            const btn = document.getElementById('btn-scan');
+            
+            if (!objetivo || !target) {
+                alert("Por favor, rellena ambos campos.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "PROCESANDO...";
+            
+            // 1. Intercambiar imágenes
+            document.getElementById('pulpo-quieto').classList.add('hidden');
+            const gifPulpo = document.getElementById('pulpo-gif');
+            gifPulpo.classList.remove('hidden');
+            gifPulpo.src = gifPulpo.src.split('?')[0] + '?t=' + new Date().getTime();
+            
+            resetearBrazos();
+            const animacion = animarBrazos();
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ objetivo, target })
+                });
+                
+                const data = await response.json();
+                 
+
+                if (data.status === 'success') {
+                    tentaculos.forEach(t => {
+                        const box = document.getElementById(`box-${t}`);
+                        const status = document.getElementById(`status-${t}`);
+                        let res = (data.tentacles && data.tentacles[t]) ? data.tentacles[t] : { status: 'completed', detail: 'OK' };
+                        
+                        box.classList.remove('active');
+                        if (res.status === 'completed') {
+                            box.classList.add('success');
+                            status.innerHTML = res.detail || '✔';
+                        } else {
+                            box.classList.add('error');
+                            status.innerHTML = '✖';
+                        }
+                    });
+
+                    if (data.report) {
+                        let htmlReport = escapeHTML(data.report)
+                            .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                            .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/\n/g, '<br>');
+                        document.getElementById('reporte-contenido').innerHTML = htmlReport;
+                        document.getElementById('modal-reporte').classList.remove('hidden');
+                    }
+                } else {
+                    alert("Error del servidor: " + (data.error || "Desconocido"));
+                }
+            } catch (error) {
+                alert("Fallo de conexión con el motor.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "INICIAR INVESTIGACIÓN";
+                
+                // 2. Volver a la imagen estática
+                gifPulpo.classList.add('hidden');
+                document.getElementById('pulpo-quieto').classList.remove('hidden');
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-reporte').classList.add('hidden');
+        }
+
+        async function evolucionar() {
+            const instruction = prompt("¿Qué quieres que Octopus modifique en su arquitectura? (Ej: 'Añade un escáner UDP')");
+            if (!instruction) return;
+            
+            try {
+                // FASE 1: Pedir el plan
+                alert("La IA está analizando el proyecto para trazar un plan...");
+                const resPlan = await fetch('/api/evolve/plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ instruction })
+                });
+                const planData = await resPlan.json();
+                
+                if (planData.status === 'error') {
+                    alert("Error al planificar: " + planData.message);
+                    return;
+                }
+                
+                // Mostrar el plan y pedir confirmación
+                const confirmacion = confirm(`EL ARQUITECTO HA TRAZADO UN PLAN:\n\nArchivo a modificar: ${planData.target_file}\n\nPlan: ${planData.plan}\n\n¿Autorizas la reescritura del archivo?`);
+                
+                if (!confirmacion) {
+                    alert("Evolución cancelada por el usuario.");
+                    return;
+                }
+                
+                // FASE 2: Ejecutar la evolución
+                alert("Reescribiendo el código... Esto puede tardar 1-2 minutos. No cierres la app.");
+                const resExec = await fetch('/api/evolve/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ instruction, target_file: planData.target_file })
+                });
+                const execData = await resExec.json();
+                
+                if (execData.status === 'success') {
+                    alert("¡ÉXITO!\n\n" + execData.message);
+                } else {
+                    alert("Fallo en la evolución: " + execData.message);
+                }
+                
+            } catch (error) {
+                alert("Error de conexión al intentar evolucionar.");
+            }
+        }
+
+        async function verHistorial() {
+            const res = await fetch('/api/history');
+            const data = await res.json();
+            
+            if (data.length === 0) {
+                alert("No hay informes guardados.");
+                return;
+            }
+            
+            let html = "";
+            data.forEach(item => {
+                html += `<div style="border-bottom: 1px solid #333; margin-bottom: 15px; padding-bottom: 15px;">
+                            <h4 style="color: var(--neon-purple); margin-bottom: 10px;">${item.filename}</h4>
+                            <div>${escapeHTML(item.content).replace(/\n/g, '<br>')}</div>
+                         </div>`;
+            });
+            
+            document.getElementById('reporte-contenido').innerHTML = html;
+            document.getElementById('modal-reporte').querySelector('h2').innerText = "HISTORIAL DE INFORMES";
+            document.getElementById('modal-reporte').classList.remove('hidden');
+        }
+    </script>
+
+
+<script id="octo-history-js">
+window.verHistorial = async function() {
+  const modal = document.getElementById('modal-reporte');
+  const box = document.getElementById('reporte-contenido');
+  if (!modal || !box) return;
+
+  modal.classList.remove('hidden');
+  box.innerHTML = '<p style="color:#93c5fd;">Cargando historial...</p>';
+
+  try {
+    const res = await fetch('/api/history');
+    const data = await res.json();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      box.innerHTML = '<p style="color:#9ca3af;">No hay informes guardados todavía.</p>';
+      return;
+    }
+
+    function renderList() {
+      box.innerHTML = `
+        <div class="oct-hist-container">
+          <div class="oct-hist-hint">Pulsa un informe para ver su contenido:</div>
+          <div class="oct-hist-list" id="oct-hist-list"></div>
+        </div>
+      `;
+      const listEl = document.getElementById('oct-hist-list');
+      data.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'oct-hist-item';
+        const dt = item.mtime ? new Date(item.mtime * 1000).toLocaleString() : '';
+        btn.innerHTML = `
+          <span class="oct-hist-name">${item.filename}</span>
+          <span class="oct-hist-date">${dt}</span>
+        `;
+        btn.onclick = () => renderDetail(item);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderDetail(item) {
+      const dt = item.mtime ? new Date(item.mtime * 1000).toLocaleString() : '';
+      let htmlBtn = '';
+      if (item.html_file) {
+        const url = '/informes/' + encodeURIComponent(item.html_file);
+        htmlBtn = `<a class="oct-btn-html" href="${url}" target="_blank" rel="noopener">Abrir HTML</a>`;
+      }
+      box.innerHTML = `
+        <div class="oct-hist-container">
+          <div class="oct-hist-detail-top">
+            <button type="button" class="oct-btn-back" id="oct-btn-back">← Volver</button>
+            <div class="oct-hist-detail-title"><b>${item.filename}</b><br>${dt}</div>
+            ${htmlBtn}
+          </div>
+          <div class="oct-hist-body" id="oct-hist-body"></div>
+        </div>
+      `;
+      document.getElementById('oct-btn-back').onclick = renderList;
+      document.getElementById('oct-hist-body').textContent = item.content || '';
+    }
+
+    // Mostrar SOLO la lista inicialmente (sin abrir ningún informe)
+    renderList();
+
+  } catch (e) {
+    box.innerHTML = '<p style="color:#f87171;">No se pudo cargar el historial.</p>';
+  }
+};
+</script>
+
+
+<script id="octo-gif-observer">
+(function(){
+  const gif = document.getElementById('pulpo-gif');
+  const container = document.getElementById('image-container');
+  if (!gif || !container) return;
+  function update() {
+    const working = !gif.classList.contains('hidden');
+    container.classList.toggle('working', working);
+  }
+  update();
+  const obs = new MutationObserver(update);
+  obs.observe(gif, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
+
+
+
+<script id="octo-final-ui">
+(function(){
+  const TENTACULOS = ["Reconocimiento","Exploracion","APIs","Autenticacion","Configuracion","Vulnerabilidades","Validacion","Inteligencia"];
+  let activeES = null;
+
+  function esc(s){
+    return String(s || '').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function closeES() {
+    try { if (activeES) { activeES.close(); activeES = null; } } catch(e) {}
+  }
+
+  function setGifWorking(working) {
+    const gif = document.getElementById('pulpo-gif');
+    const still = document.getElementById('pulpo-quieto');
+    const cont = document.getElementById('image-container');
+    if (!gif || !still) return;
+    if (working) {
+      gif.classList.remove('hidden');
+      still.classList.add('hidden');
+      if (cont) {
+        cont.classList.add('working');
+        cont.classList.add('boxes-visible');
+      }
+    } else {
+      gif.classList.add('hidden');
+      still.classList.remove('hidden');
+      if (cont) cont.classList.remove('working');
+      // mantenemos boxes-visible para que se vean los resultados al terminar
+    }
+  }
+
+  function resetTentacles(text) {
+    TENTACULOS.forEach(function(t){
+      const st = document.getElementById('status-' + t);
+      if (st) st.textContent = text || 'En espera';
+      const box = document.getElementById('box-' + t);
+      if (box) box.classList.remove('working');
+    });
+  }
+
+  function updateTentacle(name, status, detail) {
+    const st = document.getElementById('status-' + name);
+    const box = document.getElementById('box-' + name);
+    if (!st) return;
+    if (status === 'running') {
+      const d = (detail || '').trim();
+      st.innerHTML = '<span class="spinner"></span> ' + (d ? esc(d) : 'Trabajando...');
+      if (box) box.classList.add('working');
+    } else {
+      st.textContent = detail || 'OK';
+      if (box) box.classList.remove('working');
+    }
+  }
+
+  function showReport(text) {
+    const modal = document.getElementById('modal-reporte');
+    const cont = document.getElementById('reporte-contenido');
+    if (!modal || !cont) return;
+    cont.style.whiteSpace = 'pre-wrap';
+    cont.textContent = text || 'Sin informe';
+    modal.classList.remove('hidden');
+  }
+
+  window.iniciarMision = async function() {
+    const btn = document.getElementById('btn-scan');
+    const objEl = document.getElementById('objetivo');
+    const tgtEl = document.getElementById('target');
+    const objetivo = (objEl && objEl.value || '').trim();
+    const target = (tgtEl && tgtEl.value || '').trim().replace(/[:/]+$/, '');
+
+    if (!objetivo || !target) {
+      alert('Escribe el objetivo y el target (ej: 127.0.0.1:8088)');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'PROCESANDO...'; }
+    setGifWorking(true); document.body.classList.add('scan-started');
+    resetTentacles('En espera');
+
+    const jobId = 'job-' + Math.random().toString(36).slice(2) + '-' + Date.now();
+
+    try {
+      closeES();
+      activeES = new EventSource('/api/progress/' + encodeURIComponent(jobId));
+      activeES.onmessage = function(ev){
+        if (!ev.data) return;
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch(e) { return; }
+        if (msg && msg.type === 'tentacle' && msg.agent) {
+          updateTentacle(msg.agent, msg.status, msg.detail);
+        }
+      };
+    } catch(e) {}
+
+    try {
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ objetivo: objetivo, target: target, job_id: jobId })
+      });
+      const data = await res.json();
+
+      if (data && data.tentacles) {
+        TENTACULOS.forEach(function(t){
+          const info = data.tentacles[t];
+          if (info) updateTentacle(t, 'completed', info.detail || 'OK');
+        });
+      }
+
+      showReport((data && data.report) || 'Sin informe');
+
+    } catch (err) {
+      showReport('### Error de conexión\n\nNo se pudo completar el escaneo: ' + (err && err.message ? err.message : err));
+    } finally {
+      closeES();
+      if (btn) { btn.disabled = false; btn.textContent = 'INICIAR INVESTIGACIÓN'; }
+      setGifWorking(false);
+    }
+  };
+
+  window.verHistorial = window.verHistorial || async function(){
+    const modal = document.getElementById('modal-reporte');
+    const box = document.getElementById('reporte-contenido');
+    if (!modal || !box) return;
+    modal.classList.remove('hidden');
+    box.textContent = 'Cargando historial...';
+    try {
+      const r = await fetch('/api/history');
+      const list = await r.json();
+      if (!Array.isArray(list) || list.length === 0) {
+        box.textContent = 'No hay informes guardados todavía.';
+        return;
+      }
+      box.textContent = list.map(function(x){ return '=== ' + x.filename + ' ===\n' + (x.content || ''); }).join('\n\n');
+    } catch(e) {
+      box.textContent = 'No se pudo cargar el historial.';
+    }
+  };
+})();
+</script>
+
+
+<script id="octo-evolve-fix">
+(function(){
+  window.evolucionar = async function(){
+    const ins = (window.prompt(
+      "¿Qué habilidad quieres enseñar a Octopus?\n\nEjemplos:\n- Detectar phpinfo.php expuesto\n- Buscar .git/HEAD accesible\n- Comprobar /backup.zip descargable"
+    ) || "").trim();
+    if (!ins) return;
+
+    try {
+      const r1 = await fetch('/api/evolve/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instruction: ins })
+      });
+      const plan = await r1.json();
+
+      if (!plan || plan.status === 'error' || plan.ok === false) {
+        window.alert('No se pudo planificar: ' + ((plan && plan.error) || 'error desconocido'));
+        return;
+      }
+
+      const preview = plan.preview || plan.result || JSON.stringify(plan.skill || plan, null, 2);
+      if (!window.confirm("Octopus propone esta habilidad:\n\n" + preview + "\n\n¿Guardarla?")) return;
+
+      const r2 = await fetch('/api/evolve/execute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instruction: ins, target_file: 'skills' })
+      });
+      const res = await r2.json();
+
+      if (!res || res.status === 'error' || res.ok === false) {
+        window.alert('No se pudo guardar: ' + ((res && res.error) || 'error desconocido'));
+        return;
+      }
+
+      const name = (res.skill && res.skill.name) || res.name || 'skill';
+      const file = res.path || res.file || '';
+      window.alert("✅ Habilidad guardada\n\nNombre: " + name + "\n" + (file ? "Archivo: " + file : ""));
+    } catch (e) {
+      window.alert('Error de conexión: ' + (e && e.message ? e.message : e));
+    }
+  };
+})();
+</script>
+
+
+<script id="octo-no-zoom">
+(function(){
+  // Bloquear zoom por gesto (pinch)
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener('gesturechange', function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener('touchmove', function(e){
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); }
+  }, {passive:false});
+  // Bloquear doble-tap zoom
+  let lastTap = 0;
+  document.addEventListener('touchend', function(e){
+    const now = Date.now();
+    if (now - lastTap <= 300) { e.preventDefault(); }
+    lastTap = now;
+  }, {passive:false});
+})();
+</script>
+
+
+<script id="octo-kill-glow-js">
+(function(){
+  function killGlow() {
+    const ic = document.getElementById('image-container');
+    if (ic) {
+      ic.style.setProperty('border', 'none', 'important');
+      ic.style.setProperty('box-shadow', 'none', 'important');
+      ic.style.setProperty('outline', 'none', 'important');
+      ic.style.setProperty('background', '#000', 'important');
+      ic.style.setProperty('background-image', 'none', 'important');
+      ic.style.setProperty('filter', 'none', 'important');
+      ic.style.setProperty('overflow', 'hidden', 'important');
+      if (!document.getElementById('octo-vignette')) {
+        const v = document.createElement('div');
+        v.id = 'octo-vignette';
+        v.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:25;box-shadow: inset 0 0 70px 28px #000;';
+        ic.appendChild(v);
+      }
+    }
+    const aw = document.querySelector('.app-wrapper');
+    if (aw) {
+      aw.style.setProperty('border', 'none', 'important');
+      aw.style.setProperty('box-shadow', 'none', 'important');
+      aw.style.setProperty('background', '#000', 'important');
+      aw.style.setProperty('background-image', 'none', 'important');
+    }
+    document.documentElement.style.setProperty('background', '#000', 'important');
+    document.body.style.setProperty('background', '#000', 'important');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', killGlow);
+  else killGlow();
+  setTimeout(killGlow, 300);
+})();
+</script>
+
+</body>
+</html>

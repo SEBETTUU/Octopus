@@ -1,0 +1,22 @@
+{
+  "name": "skill_buscar_git_head_accesibl",
+  "kind": "vulns",
+  "method": "GET",
+  "path": "/.git/HEAD",
+  "headers": {},
+  "data": null,
+  "match": {
+    "status_code": 200,
+    "body_contains": [
+      "ref:"
+    ],
+    "body_not_contains": [],
+    "header_contains": {}
+  },
+  "severity": "high",
+  "evidence": "Habilidad local para: Buscar .git/HEAD accesible",
+  "remediation": "Restringir o eliminar el recurso expuesto y revisar configuración.",
+  "enabled": true,
+  "created_at": "2026-12-15T02:44:28",
+  "source_instruction": "Buscar .git/HEAD accesible"
+}

@@ -1,0 +1,207 @@
+:root {
+    --neon-blue: #00f3ff;
+    --neon-purple: #bc13fe;
+    --neon-green: #00ff66;
+    --neon-red: #ff003c;
+    --bg-dark: #05050a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden; /* ELIMINA EL SCROLL POR COMPLETO */
+    background-color: var(--bg-dark);
+    color: #fff;
+}
+
+/* Envoltorio principal a pantalla completa */
+.app-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    padding: 10px;
+    gap: 10px;
+}
+
+/* --- 1. PANEL DE CONTROL (ARRIBA) --- */
+.control-panel {
+    flex-shrink: 0; /* No se encoge */
+    background: rgba(5, 5, 10, 0.9);
+    border: 2px solid var(--neon-purple);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 0 15px var(--neon-purple);
+}
+
+.control-panel h2 { color: var(--neon-blue); font-size: 1rem; margin-bottom: 8px; text-shadow: 0 0 5px var(--neon-blue); }
+
+.inputs { display: flex; gap: 8px; margin-bottom: 8px; }
+.inputs input {
+    flex: 1;
+    padding: 8px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--neon-blue);
+    color: white;
+    border-radius: 4px;
+    outline: none;
+    font-size: 0.75rem;
+    width: 50%; /* Asegura que no se desborden */
+}
+
+.control-panel button {
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: 2px solid var(--neon-green);
+    color: var(--neon-green);
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    transition: 0.3s;
+}
+.control-panel button:hover { background: var(--neon-green); color: #000; }
+
+/* --- 2. CONTENEDOR DE LA IMAGEN (ABAJO) --- */
+.image-container {
+    flex: 1; /* Ocupa TODO el espacio restante */
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    overflow: visible; /* Permitimos que las cajas sobresalgan un poco si es necesario */
+}
+
+.bg-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* La imagen se adapta SIN recortarse y SIN scroll */
+    z-index: 1;
+}
+
+/* --- 3. CAJAS PEQUEÑAS EN LAS PUNTAS --- */
+.tentacle-box {
+    position: absolute;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid var(--neon-blue);
+    border-radius: 6px;
+    padding: 3px 5px;
+    min-width: 65px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
+    transition: 0.3s;
+}
+
+.tentacle-box .title {
+    display: block;
+    font-size: 0.5rem;
+    font-weight: bold;
+    color: var(--neon-purple);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tentacle-box .status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.55rem;
+    color: #aaa;
+    min-height: 12px;
+    margin-top: 2px;
+}
+
+/* Estados */
+.tentacle-box.active { border-color: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); }
+.tentacle-box.success { border-color: var(--neon-green); box-shadow: 0 0 10px rgba(0, 255, 102, 0.5); }
+.tentacle-box.success .status { color: var(--neon-green); font-weight: bold; }
+.tentacle-box.error { border-color: var(--neon-red); box-shadow: 0 0 10px rgba(255, 0, 60, 0.5); }
+.tentacle-box.error .status { color: var(--neon-red); font-weight: bold; }
+
+/* Spinner */
+.spinner {
+    width: 8px; height: 8px;
+    border: 1.5px solid rgba(0, 243, 255, 0.3);
+    border-top-color: var(--neon-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- MODAL --- */
+.modal {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.hidden { display: none !important; }
+
+.modal-content {
+    background: #000;
+    border: 2px solid var(--neon-purple);
+    border-radius: 10px;
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto; /* Solo el modal hace scroll si el informe es largo */
+    position: relative;
+    box-shadow: 0 0 30px var(--neon-purple);
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px; right: 15px;
+    background: none; border: none;
+    color: var(--neon-blue);
+    font-size: 30px; cursor: pointer;
+}
+
+#reporte-contenido { color: #ddd; line-height: 1.5; font-size: 0.9rem; }
+#reporte-contenido h1, #reporte-contenido h2, #reporte-contenido h3 { color: var(--neon-blue); margin: 15px 0 10px; }
+#reporte-contenido strong { color: var(--neon-green); }
+
+
+
+/* Efecto de resplandor para el GIF animado */
+.bg-image {
+    filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.4));
+}
+
+/* Estilo limpio para las imágenes del pulpo */
+.pulpo-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.bg-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.4));
+}
+
+/* octo-kill-glow appended */
+.image-container, #image-container {
+  border: none !important; box-shadow: none !important; outline: none !important;
+  background: #000 !important; background-image: none !important; filter: none !important;
+}
+.image-container img, #image-container img {
+  border: none !important; box-shadow: none !important; filter: none !important;
+}

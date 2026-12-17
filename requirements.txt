@@ -1,0 +1,7 @@
+flask
+requests
+beautifulsoup4
+rich
+InquirerPy
+dnspython
+cloudscraper

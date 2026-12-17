@@ -1,0 +1,56 @@
+# Secretos y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+passwords.txt
+secrets/
+credentials/
+
+# Bases de datos y datos locales
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Informes y resultados privados
+informes/
+reports/
+results/
+*.log
+logs/
+
+# Copias de seguridad
+.backups/
+backups/
+backups_archive/
+scripts_archive/
+backup_*/
+*.bak
+*.bak_*
+*.backup
+*.old
+*.before*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Entorno de desarrollo
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Archivos temporales
+*.tmp
+*.swp
+*~
