@@ -80,7 +80,7 @@ Responsible Use
 
 OCTOPUS must only be used on systems you own, in controlled laboratories, or on systems for which explicit authorization has been granted.
 
-The user is responsible for complying with applicable laws and the terms of use of the systems being audited.
+The user is responsible for complying with applicable laws and the terms of use of the audited systems.
 
 Project Status
 
