@@ -1,20 +1,22 @@
-🐙 OCTOPUS
+<div align="center"><img src="static/octopus.png" width="220" alt="OCTOPUS">🐙 OCTOPUS
 
 ONE BRAIN. MULTIPLE TENTACLES.
 
+UN CEREBRO. MÚLTIPLES TENTÁCULOS.
+
 Open Source Multi-Agent Cybersecurity Platform
 
-[English] | "Español" (README.es.md)
+""License: Apache 2.0" (https://img.shields.io/badge/License-Apache%202.0-blue.svg)" (LICENSE)
+""Version" (https://img.shields.io/badge/version-1.0.0-cyan.svg)" (CHANGELOG.md)
+""Python" (https://img.shields.io/badge/Python-3.x-blue.svg)" (https://www.python.org/)
 
-"License" (https://img.shields.io/badge/License-Apache%202.0-blue.svg)
-"Version" (https://img.shields.io/badge/Version-1.0.0-green.svg)
-"Python" (https://img.shields.io/badge/Language-Python-blue.svg)
+</div>---
 
 What is OCTOPUS?
 
 OCTOPUS is a cybersecurity platform developed in Python and designed around a multi-agent architecture.
 
-Its structure combines a central brain with specialized areas that organize different capabilities for reconnaissance, analysis, and security auditing.
+Its structure combines a central brain with specialized areas that organize different reconnaissance, analysis, and auditing capabilities.
 
 The goal is to bring multiple security capabilities together in a modular and extensible platform.
 
@@ -22,7 +24,7 @@ Architecture
 
 OCTOPUS organizes its capabilities into eight specialized areas:
 
-Area| Specialization
+Area| Specialty
 RECON| Reconnaissance
 EXPLORATION| Exploration
 APIs| API Analysis
@@ -41,11 +43,11 @@ Features
 - Web interface.
 - Integration with external tools.
 - Optional integration with artificial intelligence providers.
-- Specialized modules for different security capabilities.
+- Organization of capabilities through specialized modules.
 
 Interface
 
-OCTOPUS web interface.
+"OCTOPUS Interface" (static/interfaz.png)
 
 Requirements
 
@@ -60,11 +62,11 @@ Clone the repository:
 git clone https://github.com/sserraseca/Octopus.git
 cd Octopus
 
-Install dependencies:
+Install the dependencies:
 
 pip install -r requirements.txt
 
-Configure environment variables using ".env.example".
+Configure the environment variables using ".env.example".
 
 Start OCTOPUS:
 
@@ -76,17 +78,17 @@ http://127.0.0.1:5000
 
 Responsible Use
 
-OCTOPUS must only be used on systems you own, in controlled laboratories, or on systems for which you have explicit authorization.
+OCTOPUS must only be used on systems you own, in controlled laboratories, or on systems for which explicit authorization has been granted.
 
-Users are responsible for complying with applicable laws and the terms of use of the systems being audited.
+The user is responsible for complying with applicable laws and the terms of use of the systems being audited.
 
 Project Status
 
 First public release: OCTOPUS v1.0.0
 
-Released under the Apache License 2.0.
+Project released under the Apache 2.0 license.
 
-See "CHANGELOG" for information about the published version.
+Check the "CHANGELOG" (CHANGELOG.md) for information about the released version.
 
 Author
 
@@ -94,8 +96,10 @@ Sserraseca
 
 License
 
-Distributed under the Apache License 2.0.
+Distributed under the "Apache License 2.0" (LICENSE).
 
 ---
 
-OCTOPUS — ONE BRAIN. MULTIPLE TENTACLES.
+<div align="center">OCTOPUS — ONE BRAIN. MULTIPLE TENTACLES.
+
+</div>
