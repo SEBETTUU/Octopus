@@ -2,7 +2,7 @@
 
 ONE BRAIN. MULTIPLE TENTACLES.
 
-UN CEREBRO. MÚLTIPLES TENTÁCULOS.
+ONE BRAIN. MULTIPLE TENTACLES.
 
 Open Source Multi-Agent Cybersecurity Platform
 
@@ -88,7 +88,7 @@ First public release: OCTOPUS v1.0.0
 
 Project released under the Apache 2.0 license.
 
-Check the "CHANGELOG" (CHANGELOG.md) for information about the released version.
+Check the "CHANGELOG" (CHANGELOG.md) to learn about the released version.
 
 Author
 
